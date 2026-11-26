@@ -383,8 +383,8 @@ at the time and the check that now holds each one, are in
     link.** `stage.mjs` (full edition only) wiped all of `dist/`, `.vercel/` included, so the next
     `vercel deploy` found no link and created a new project called `dist`.
     It happened twice. Clear everything except `.vercel/`, and before any
-    production deploy read `.vercel/project.json` and confirm the project
-    name is the one you mean.
+    production deploy ask the person to confirm in the Vercel dashboard
+    that the project name is the one they mean.
 
 ## Playing it: what Gev's review caught that every check passed (2026-09-25)
 

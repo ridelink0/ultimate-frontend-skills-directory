@@ -319,7 +319,7 @@ served (HQ's build brief nearly shipped at `/docs/LAB-BRIEF.md`).
 Before a production deploy from a build folder, check the host link survived
 the build: a stage script that empties `dist/` deletes `dist/.vercel/`, and the
 next deploy quietly creates a new project named `dist` (it happened twice).
-Read `.vercel/project.json` and confirm the project name.
+Ask the person to confirm the project name in the Vercel dashboard.
 
 Then `references/checklist.md`, then stop.
 
