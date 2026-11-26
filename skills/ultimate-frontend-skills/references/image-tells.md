@@ -505,7 +505,7 @@ result of everyone drawing from the same small set of named presets.
 - Schneller Legal, "AI Disclosure Requirements from August 2026" - https://schneller.legal/en/deepfakes-and-the-new-disclosure-requirement-what-users-legal-entities-and-individuals-of-ai-systems-need-to-know-from-august-2026/
 - Disclosa, "Do you need to disclose AI-generated image in the United States? (2026)" - https://disclosa.com/guides/image/us-federal
 - Oakgen.ai, "Free Stock Photo Sites That Don't Look Cheap: 2026 Guide" (Unsplash/Pexels/Pixabay AI-exclusion policies) - https://oakgen.ai/blog/free-stock-photo-alternatives-2026
-- `C:\Users\OWNER\cinematic-web-design\skills\ultimate-frontend-skills\references\the full edition's image-generation reference (not in this edition) (read in full before writing this document; covers CC0 materials/HDRIs, three.js wiring, generation-provider ranking, and the relighting problem - not duplicated here).
+- The full edition's image-generation reference (not in this edition) (read in full before writing this document; covers CC0 materials/HDRIs, three.js wiring, generation-provider ranking, and the relighting problem - not duplicated here).
 
 ## From the 2026-09-28 research
 
