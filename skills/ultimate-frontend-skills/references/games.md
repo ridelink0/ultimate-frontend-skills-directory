@@ -40,7 +40,7 @@ Research pass over two named exhibits plus 13 additional sites, all fetched/rend
 
 <!-- /contents -->
 
-Tools used: `curl` against CSS/JS/HTML endpoints; `C:\Users\OWNER\cinematic-web-design\scripts\webdesign.mjs debug|look|study` (full edition only) for renders. `debug`/`look` timed out on both `whiteout.plgb.chatgpt.site` (three.js scene never fired a load event inside the timeout) and a few other heavy WebGL sites — noted per-site below. Where render failed, the site's own static HTML/CSS was still fetched with curl, which is what actually carries a start screen's copy and structure (canvas paints the 3D scene, not the UI overlay), so the analysis is not compromised.
+Tools used: `curl` against CSS/JS/HTML endpoints; `webdesign.mjs debug|look|study` (full edition only) for renders. `debug`/`look` timed out on both `whiteout.plgb.chatgpt.site` (three.js scene never fired a load event inside the timeout) and a few other heavy WebGL sites — noted per-site below. Where render failed, the site's own static HTML/CSS was still fetched with curl, which is what actually carries a start screen's copy and structure (canvas paints the 3D scene, not the UI overlay), so the analysis is not compromised.
 
 ---
 

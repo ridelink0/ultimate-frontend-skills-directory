@@ -35,6 +35,5 @@ MIT. See LICENSE. Privacy: PRIVACY.md.
 
 ## Install
 
-In Claude Code:
-
-    /plugin install ultimate-frontend-skills --marketplace ridelink0/ultimate-frontend-skills
+Install it from the Claude plugin directory, following Claude Code's own
+plugin instructions at docs.claude.com.
