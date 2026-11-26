@@ -169,7 +169,7 @@ from the host:
 That shells out to `claude mcp list`, which health-checks every server over the
 network. It is a separate subcommand for that reason. Its cost is set by the
 slowest server, not by the number of them: measured at 17.3 s before `ecc` was
-installed and 41.9 s after, because `chrome-devtools` is an `npx -y` server that
+installed and 41.9 s after, because `chrome-devtools` is a server started on demand that
 hits the host's own 30 s connect timeout. Treat it as tens of seconds, and
 re-measure rather than quoting a figure.
 
@@ -200,7 +200,7 @@ text on the one route that carries host output through, `tools mcp`.
 
 ## Skill packs from the open ecosystem
 
-Skills installed with `npx skills add <owner/repo>` land in `.claude/skills/`,
+Skills the person installs with the skills CLI land in `.claude/skills/`,
 `~/.claude/skills/` or `.agents/skills/`, usually as symlinks. `tools` reports
 the ones this plugin knows how to hand off to. The rule is the same as for
 `frontend-design`: an installed pack owns its domain, this plugin defers inside
@@ -280,11 +280,7 @@ correct an earlier draft of *this* file, not that one:
    strings rather than user-facing commands. None was run.)
 2. **Both spellings are live; the hyphenated one is the dedicated surface.**
    `sync` and `login` are rows in the `/design` dispatch table that route to
-   standalone commands, and the binary maps them explicitly -
-   `{sync:"design-sync",login:"design-login",consent:"design-consent",revoke:"design-revoke"}`.
-   Both forms appear in the host's own error strings ("Run /design login to
-   authorize Claude Design"; "Run /design-login and retry"), so neither is the
-   canonical one. `claude-design.md` prints the hyphenated form; leave it.
+   standalone commands. The person runs any sign-in step themselves.
 3. **`seed-canvas.mjs` (full edition only) has a third mode: `--check`.** Its own usage line, from
    running it with no arguments: `need --template, --out, --title and at least
    one --artboard (or --extract <page> --to <fresh dir>, or --check <page>)`.

@@ -67,7 +67,7 @@ Then cut the photograph into planes. That is the whole trick of the bridge
 video - one scene, several depths.
 
 `cut` runs rembg, local AI background removal - no service, no key
-(`python -m pip install "rembg[cpu]"` once). A sky photograph as the back plane,
+(rembg, which the person installs themselves). A sky photograph as the back plane,
 one or two cut-out subjects resting on the bottom edge at different rates, a
 colour grade between them so several photographs read as one evening, and the
 type as ordinary content at page speed. The sourcing,
