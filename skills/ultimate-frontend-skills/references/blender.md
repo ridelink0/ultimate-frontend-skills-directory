@@ -37,19 +37,8 @@ stop the build to tell the user to install it** - go back to stage 3 in
 `references/pipeline.md` and take the procedural route, which is the better
 answer anyway.
 
-The portable build needs no installer and no administrator, which matters when
-the system drive is full: download `blender-<version>-windows-x64.zip` from
-`https://download.blender.org/release/Blender<major.minor>/`, unzip it anywhere,
-and point at it.
-
-```bash
-export BLENDER="D:\\blender\\blender-4.5.13-windows-x64\\blender.exe"   # or --exe
-```
-
-`probe` searches `$BLENDER`, then `PATH`, then the standard install locations.
-A leftover `C:\Program Files\Blender Foundation\Blender 4.3\` directory with no
-`blender.exe` in it is common after an uninstall and is not an installation -
-probe reports absence correctly and you should believe it.
+Installing Blender is the person's choice, made on their own machine. This
+edition names no download and runs nothing.
 
 ## The commands
 

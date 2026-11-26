@@ -91,112 +91,12 @@ There is also a licence reason: the skill ships Apache-2.0
 (`skills/frontend-design/LICENSE.txt`) and this repo is MIT. Defer to it; do
 not copy it.
 
-## Detection, and the shapes that actually exist
+## Finding out what is installed
 
-`tools.mjs` (full edition only) reads files first. Every path below is optional - a missing
-file is a normal answer, never an error.
-
-| Surface | Path | What it gives |
-|---|---|---|
-| Installed plugins | `~/.claude/plugins/installed_plugins.json` (`"version": 2`) | per entry: `scope`, `version`, `installPath`, `installedAt`, `lastUpdated`, sometimes `gitCommitSha`. The plugin id is the map key and carries the marketplace after an `@` |
-| Marketplaces | `~/.claude/plugins/known_marketplaces.json` | `source.source` (`github` with a `repo`, or `directory` with a `path`), `installLocation`, `lastUpdated`, sometimes `autoUpdate`. `tools.mjs` (full edition only) does **not** read this file - the marketplace name is already in the plugin id, and nothing in the route depends on where it came from |
-| Enablement | `settings.json` and `settings.local.json`, user then project | `enabledPlugins` map |
-| Personal skills | `~/.claude/skills/<name>/SKILL.md` | skills that are not in any plugin |
-| Project skills | `<cwd>/.claude/skills/<name>/SKILL.md` | same, repo-scoped |
-| Plugin MCP servers | `<installPath>/.claude-plugin/plugin.json`, else `<installPath>/.mcp.json` | server names |
-| File-configured MCP | `<cwd>/.mcp.json`, then `~/.mcp.json` | server names |
-| Codex | `~/.codex/config.toml`, `~/.codex/plugins/cache/` | `[plugins."<id>"] enabled`, `[marketplaces.*]`, `[mcp_servers.*]` |
-
-Six traps. The first five were observed on this machine; the sixth is a rule
-whose edge case is marked unverified:
-
-1. **The value in `installed_plugins.json` is an array**, one entry per scope.
-   Take the last, or filter by scope.
-2. **`version` is not always semver.** `frontend-design` and `skill-creator`
-   both read `022b3c274938` - a content hash that is also the last segment of
-   `installPath`.
-3. **`version` can disagree with `installPath`.** `usage-limits` reports
-   `"version": "1.20.0"` while its path ends `\usage-limits\1.21.0`. The field
-   wins for display; the path wins for anything that reads files, so
-   `existsSync` the path before trusting it.
-4. **Never scan the plugin cache directory to detect.** It keeps orphaned
-   siblings (ten of the eleven `frontend-design` copies carry an
-   `.orphaned_at` file). A cache scan reports ten plugins that are not
-   installed.
-5. **A symlinked skill is a directory whose dirent says it is not one.**
-   Detect on `existsSync(join(root, name, 'SKILL.md'))`, never on
-   `Dirent.isDirectory()`. One personal skill here is a symlink into another
-   repo, and `isDirectory()` is `false` for it.
-6. **Installed and disabled must count as absent.** Merge `enabledPlugins`
-   across all four settings files, treat a missing key as enabled, and treat
-   only an explicit `false` as disabled. Deferring direction to a plugin that
-   is not running is worse than not deferring at all. (UNVERIFIED: whether
-   `claude plugin disable` writes `false` or deletes the key - nothing is
-   disabled on this machine to observe.)
-
-Plugin-provided MCP servers arrive in three shapes. Two of them are live on
-this machine - `computer-use` declares the path string, `ecc` declares `{}` and
-puts the servers in a root `.mcp.json` - and no installed plugin here declares
-an inline object, so that branch is written from the schema rather than from an
-observation. Read them in this order:
-
-```js
-const manifest = readJson(join(dir, '.claude-plugin', 'plugin.json')) || {};
-let names = [];
-if (manifest.mcpServers && typeof manifest.mcpServers === 'object') names = Object.keys(manifest.mcpServers);
-if (typeof manifest.mcpServers === 'string') {                 // computer-use: "./.mcp.json"
-  const file = readJson(resolve(dir, manifest.mcpServers));
-  if (file && file.mcpServers) names = Object.keys(file.mcpServers);
-}
-if (!names.length) {                                           // ecc: manifest says {}, root file is still honoured
-  const file = readJson(join(dir, '.mcp.json'));
-  if (file && file.mcpServers) names = Object.keys(file.mcpServers);
-}
-```
-
-Reading only the manifest misses the third shape outright.
-
-### What is not on disk
-
-The claude.ai connectors are in no file `tools.mjs` (full edition only) reads. The only on-disk
-trace is `claudeAiMcpEverConnected`, a top-level array of display names in
-`~/.claude.json` - history with no auth state attached, and reporting it as the
-present is a lie with a citation. The live picture, connectors included, comes
-from the host:
-
-> Full edition only: this step runs a script that the directory edition does not ship. Do it by hand from the references, or tell the user it needs the full edition.
-
-That shells out to `claude mcp list`, which health-checks every server over the
-network. It is a separate subcommand for that reason. Its cost is set by the
-slowest server, not by the number of them: measured at 17.3 s before `ecc` was
-installed and 41.9 s after, because `chrome-devtools` is a server started on demand that
-hits the host's own 30 s connect timeout. Treat it as tens of seconds, and
-re-measure rather than quoting a figure.
-
-### What each route costs
-
-Three runs each, this machine, 2026-09-14.
-
-| Route | Measured here | Gives |
-|---|---|---|
-| read the JSON and TOML files | `tools --no-probe`, 0.27-0.31 s end to end | everything in the table above, offline |
-| `tools` (files plus local probes) | 0.93-1.01 s | the above, plus Blender, Python, rembg, a local generator. The extra second is subprocesses: `blender.mjs probe` (full edition only), `python --version`, the `rembg` `find_spec` |
-| `claude plugin list --json` | 1.1-1.8 s | `id, version, scope, enabled, installPath, installedAt, lastUpdated`, plus `mcpServers` on the rows that have them - the three shapes already resolved |
-| `claude mcp list` | 41.9 s | the only view of the claude.ai connectors, with auth state |
-
-`claude plugin list --json` is the better call if a subprocess is acceptable
-and you want the MCP resolution done for you. The file route is the same
-information, instantly, and is what stage 1 uses.
-
-### Secrets
-
-These config files hold API keys next to the parts worth reading -
-`[mcp_servers.<name>.env]` in the Codex config, `env` blocks in a `.mcp.json`.
-Carry out names only: plugin ids, skill ids, marketplace names, server names.
-Never a value. `tools.mjs` (full edition only) keeps that guarantee by construction (its TOML
-reader emits table names and the literal `enabled = true` marker and has no
-path by which any other value leaves the file), and it masks credential-shaped
-text on the one route that carries host output through, `tools mcp`.
+This edition reads no configuration files: they can hold API keys and
+sign-in state. Ask the person which plugins, skills and MCP servers they have,
+or ask them to run `/plugin` and `/mcp` and paste the list. Take the answer as
+given and never guess a tool into existence.
 
 ## Skill packs from the open ecosystem
 
